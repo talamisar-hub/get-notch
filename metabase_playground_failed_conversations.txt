@@ -1,0 +1,25 @@
+SELECT
+  c.conversation_id AS "Conversation id",
+  c.started_at AS "Started at",
+  c.channel AS "Channel",
+  c.policy_version AS "Policy version",
+  m.seq AS "Msg",
+  m.sender AS "Sender",
+  m.text AS "Text"
+FROM conversations c
+JOIN messages m ON m.conversation_id = c.conversation_id
+WHERE c.conversation_id IN (
+'bRcFYrmsVLTd6Y1Fpnhkk','bRcgN8Cm7CQUW87qKLjMy','bRcDnvgR9Ft54MdhkX6Y5','bRcDVhky3eSBuJ8ocGvv3','bRcFxcvMB9rDbdWZjpPmw',
+'bRcgBtnkxoBsmC3zmukQ5','bRcDox5SCkWsWCYcAfMxe','bRcgpeyLSjqERjaKWTwFW','bRcDmh7gGFeSYpPPznL1L','bRcD6FHxSwBzxqZN4k7UR',
+'bRcghC9BZ4Az2pKVmHzkv','bRcD8Wug7MBGtyspVM56E','bRcgEYLcjiLqCvZhgVPMC','bRcg5XK3sfWJWfE1N5Uac','bRcgoQua1kBJboxsDfaGs',
+'bRcDMASCp5m8qjdZRtrxw','bRcDtNsYvxeYp2Lx42oJ2','bRcgbMyzL1t9CReuV75kQ','bRcgAEzngycoxPinTKot8','bRcgLXWvatvBB7pCgR7yx',
+'bRcDmQkFhXSV9rHYuVEZS','bRcFUjibFyfjqNkCv2jqc','bRcgDHHqfRwn4GZfJo19i','bRcDzRBkEuv1MRPxZDk3v','bRcDKTVDNc4dthyx1aBE1',
+'bRcFQKC9Qy4HMbHSjCpvc','bRcF9pcJJ9zxCiHwgArt7','bRcFKxj89KbtkJm3iDLDb','bRcD1aGSg2pkdFmifZgaP','bRcFhRDSHNZfYG4GrDpNX',
+'bRcfwasUPNkp1x25AtXnJ','bRcFEup65mQNw5DKPHxAb','bRcdDUgvPxSCWX8sU5Lu2','bRcFhs7FkGzxZpR4pV7GR','bRcF3JXsrC9CJ4VuFeB4j',
+'bRcF1fZyCUuVQBUMY8H2o','bRcFeu5Mw366qieA9QTpq','bRcdRDDt7mj5n3FxzwtsQ','bRcFPeDSZhmhprjMYcZvP','bRcdNXMxKNPuGeaTRHY15',
+'bRcdDU1SxSm3QMzpqhV5M','bRcdmWG7cCYV8paUtKaDs','bRcFgA7R4Ew1dZuLUotG7','bRcFooqsZ3XGtjFFVGZcy','bRcdJhSEzq8WePwXcBnz3',
+'bRcdDUieMns2zr4ffQBpu','bRcdnbH6ayaPCLV2MHqSH','bRcFjw6aTQmJV2zNmRwvd','bRcdggTvVadxktSSTa5dz','bRcFDocX2L6gftnqsVxyn',
+'bRcdDUMScavbUEJthnrb3','bRcFmHSMGV5cB8SyeuTd5','bRcdK6vgGUuCH7gcwSG1S','bRcFHmanGYaYwUbSn349W','bRcfwaqoqGwfkaAP3fBcj',
+'bRcDyJsEGkTWQnd9cnDHY','bRcD6UtB6yyCAi8djFM3P','bRcDtoN59hj5xT9nmCVGz','bRcDeSDqdckuLWZX2XtDB','bRcDYyA59WSsXy9EQB5hh'
+)
+ORDER BY c.conversation_id, m.seq
