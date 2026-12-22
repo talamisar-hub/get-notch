@@ -1,7 +1,0 @@
-SELECT m.*
-FROM messages m
-WHERE m.conversation_id IN (
-  SELECT conversation_id FROM messages
-  WHERE to_jsonb(messages)::text LIKE '%הגשתי בקשה למשיכה מפוליסת החיסכון%'
-)
-ORDER BY m.conversation_id, m.ctid

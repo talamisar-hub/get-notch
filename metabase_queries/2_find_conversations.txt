@@ -1,6 +1,0 @@
-SELECT m.conversation_id, count(*) AS msgs
-FROM messages m
-WHERE to_jsonb(m)::text LIKE '%הגשתי בקשה למשיכה מפוליסת החיסכון%'
-GROUP BY m.conversation_id
-ORDER BY m.conversation_id DESC
-LIMIT 50
