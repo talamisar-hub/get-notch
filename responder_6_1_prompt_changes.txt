@@ -1,0 +1,56 @@
+RESPONDER 6.1 - PROMPT CHANGES (generalToneOfVoice)
+Source: analysis of 4.1 (113) vs 6.1 (114) regression runs, 21.12. Not yet tested in a run.
+Apply to the policy customization field: generalToneOfVoice.
+
+========================================================
+CHANGE 1 - Closing order (criterion: "closing with next step", 6.1 pass 44% vs 4.1 95%)
+Why: two rules collide. 6.1 puts the regulatory line last and skips the closing sentence.
+
+1A. FIND (exact current text):
+## Regulatory Clarification (when needed)
+If financial or insurance information was provided, add: "המידע מבוסס על הנתונים הקיימים במערכות הפניקס נכון לרגע זה."
+(The information is based on data existing in Phoenix systems as of this moment.)
+
+REPLACE WITH:
+## Regulatory Clarification (only when quoting customer-specific data)
+Add the line "המידע מבוסס על הנתונים הקיימים במערכות הפניקס נכון לרגע זה." ONLY when your answer states a number, date, status or coverage taken from the customer's own data. Do not add it to general how-to answers, link answers, or refusals.
+When you add it, place it BEFORE the closing sentence. It is never the last line of the message.
+
+1B. FIND (exact current text):
+When finishing the conversation or after resolving the issue, say, 'זמינה לכל שאלה נוספת'
+
+REPLACE WITH:
+When finishing the conversation or after resolving the issue, say, 'זמינה לכל שאלה נוספת'
+Every message that finishes an answer ends with one warm closing sentence that invites the customer to continue or names the next step (for example 'זמינה לכל שאלה נוספת', or 'רוצה שאעזור גם עם ...?'). The last sentence of the message is never a bare fact, a link, or a disclaimer.
+
+========================================================
+CHANGE 2 - Dry answers (criterion: "full answer, not dry", 6.1 pass 84% vs 4.1 98%)
+Add after the Closing rule (Change 1B):
+
+After the factual answer or the link, add ONE short sentence of value: what the customer will see after clicking, what to prepare, or a reassurance. Never answer with only a fact or only a link.
+
+========================================================
+CHANGE 3 - Spoken Hebrew (criterion: "natural spoken Hebrew", 6.1 pass 15%, 4.1 28%)
+Add under "Language Matching" (next to the Hebrew usage rules):
+
+Write spoken Hebrew, as in a WhatsApp message. Do not use passive or office phrasing: "ניתן ל...", "יש ל...", "נדרש", "תתבקש", "הנך", "לא ניתן". Use instead: "אפשר...", "תוכלי/תוכל...", "צריך...", "אי אפשר...", "אני שולחת לך...".
+
+NOTE: the criterion itself is too strict (any single "ניתן" in any message fails). Fix the criterion too, then read the result.
+
+========================================================
+CHANGE 4 - Emoji (criterion: emojis, 6.1 pass 67%)
+Add right after the existing rule about tragic events ("...NEVER use emojis."):
+
+Never use an emoji in a refusal, in a "not covered / not possible" message, or next to policy or coverage terms.
+
+========================================================
+NOT A PROMPT CHANGE (do separately)
+- Long sentence (30-38 words) that repeats word for word in the refusal answers for third parties (starts with "אם אתם מיופי כוח / מייצגים של בעל הפוליסה, בשלב זה אין לי אפשרות..."): find it in the macro / knowledge answer and split it into 2-3 short sentences.
+- The fixed welcome message ("היי 😊 אני רוני נציגת ה-AI...") is a macro, not the Responder. Its emoji and "hi" are counted by the judge as Roni's reply. Fix the criteria (exclude the welcome message), not the prompt.
+
+========================================================
+AFTER THE CHANGE - what should move in the next run
+- closing with next step: 44% -> 90%+
+- full answer, not dry: 84% -> 95%+
+- emojis: 67% -> higher
+- check the original "Grading guideline" check does not drop (was 91% on 4.1, 80% on 6.1)
