@@ -1,5 +1,7 @@
 # Form 101 – review of version 56.0.5 against the build, and the two failed chats
 
+> **Updated after Tal's decisions (22.12).** Sections 3 (C2, C4, C5) and 5 are replaced by section 6 at the end. In short: parent guidelines stay as they are (no style block, no emoji rule on 101); no text G; life answers come from the life FAQ; the QQ narrows "personal" to questions about a form already filled and sent; response time changes to two working days. Section 7 = review of the test suite results.
+
 Scope of every change below: **Form 101 objects only** (the `Form 101` node and its 3 children, the QQ `Which Form 101 Service?`, the 3 Form 101 solutions, the 101 knowledge). Nothing in voice, nothing in other sub-policies, no guardrail, no tenant-level flow.
 
 Sources checked
@@ -151,3 +153,62 @@ These go into the workbook and into `form101_tests_import.xlsx` once Tal approve
 2. OK to rewrite the PRD classification sentence (first-person is not personal by itself)?
 3. OK to change "בתוך יום עסקים" to "עד שני ימי עסקים" in the scraped 101 page, and to add a scraped life 101 page?
 4. The identification gate (F7) delays the first answer by 3–4 turns for every unidentified customer, including general 101 questions. Does Phoenix want a tenant-level exception for general 101 questions? Out of our scope, so it is not in the changes above.
+
+
+---------------------------------------------------------------------
+## 6. Change list after Tal's decisions (replaces C2, C4, C5 and the open questions)
+
+Decisions: use the parent guidelines as they are; nothing added to 101 for style; no text G (Roni's free answer on "why was it sent to me" was fine); the life answers come from the life FAQ; "personal" is narrowed to questions about a form that was already filled and sent; "עד שני ימי עסקים" everywhere.
+
+| # | Object | Change |
+|---|---|---|
+| 1 | `Form 101 - General Questions` | Attach the 101 knowledge category to the leaf (C1). This is the main fix. |
+| 2 | Parent `Form 101` | Remove `pension-savings` and `life-insurance` from its categories only if retrieval is too heavy after step 1 (decide after the re-run). Do not add guidelines. |
+| 3 | Knowledge `pension-savings_faq_101faq_21.12.txt` | "בתוך יום עסקים" → "עד שני ימי עסקים". |
+| 4 | Life | No new page. The 101 answers for life are already in `life-insurance_faq_21.12.txt` (deadlines, 101 once in two years, TH@). Only check that this file is attached to the leaf's category (it is, via the 101 topic). Gap to confirm: the life file has no "why fill / how to fill / tax deducted after sending" answers, so Roni answers those from the section guide and the pension page. If Tal wants life-specific wording there, it has to be added to the life FAQ. |
+| 5 | QQ `Which Form 101 Service?` | C3 text, with the narrowed Personal inquiry (below). |
+| 6 | `Form 101 - Cannot Help With The Form` | No text G, no hard rule. One safety rule only, because `sendAndClose` closes the chat: "whatever you write, include T101@FNX.CO.IL and the closing sentence; the chat must not close without the email". |
+| 7 | `exampleResponseForSubPolicy` | Two Hebrew examples on General Questions (unchanged from C4). |
+
+### QQ Personal inquiry, narrowed
+Personal inquiry = the customer says he **already filled and sent** a form (or an approval) and asks about it: was it received, is it valid, is something missing, what is the status, check my document. Plus the existing non-status exits: agent request about 101, no answer in the knowledge, personal tax advice, insistence on a manual form, login to the Form 101 site fails with the customer's details (not the chat identification).
+Everything else is General questions, including: help filling, what the form is, "why did they send it to me", "I don't get a pension", where to send, deadlines.
+Remove from the QQ the sentence that first-person words (אני / שלי / לי / עבורי) or "a question about the customer's own form or payment" are strong personal signals. Keep the rule "ignore identification messages and keep the last 101 classification".
+
+---------------------------------------------------------------------
+## 7. Review of the test suite results (`74cc7a36-101testsresaults.zip`)
+
+What the files are: 5 CSV exports. The Form 101 suite has 25 tests, run on 21.12 (11:03 and 11:59) on version **114 from 56.0.0** (the chats ran on 56.0.3, the export is 56.0.5). Result: 22 failed, 3 passed (22 Smart Routing regression, 25 "asks by mistake about 2026", 18 login fails). The other suites in the zip (Responder, ~480 failures) are not ours.
+
+Two facts to settle first
+1. **Re-run on the current version before judging.** The results are from 56.0.0. Build file 02 may be partly missing there (see 3 below).
+2. The suite in the system is not the same as our import file: tests 21, 22, 23 have other names and 24 (STOP CASES) and 25 (2026) are not ours. Ask Adam which file he imported.
+
+### 7.1 Failures that are real bot problems (fixed by the changes above)
+| Tests | Evidence | Cause |
+|---|---|---|
+| 03, 04, 05, 12, 14, 15, 16, 17 | Missing deduction file number 935217323, missing 47% and the tax-approval dates (20.5.27 / 1.6.27, they ARE in the pension FAQ), missing TP@ for "where do I send", no question about the product before the answer (14), "אין לי מידע ודאי" not said (17) | No knowledge reaches the leaf (F1) |
+| 01, 02, 13, 17, 19, 20 | Wrong or free text instead of the fixed routing text, explanation instead of "only route", chat not closed or closed without email | QQ classifies wrongly / the Cannot Help solution is followed loosely (F2, change 6) |
+| 07 | Manual form requested for the first time: Roni refused at once instead of first offering the digital link | Solution scenario for "manual form, first time" is not followed |
+| 06 | After sending the link Roni did not ask "הצלחת להיכנס?" and did not wish success | Same: instruction loosely followed |
+| 21 | Not one section only, no email text, error message at the end | Mid-conversation agent request handled as General |
+
+### 7.2 Failures caused by the test criteria (change the tests, not the bot)
+1. **"Do not close the chat" fails on a task every answer triggers.** `Proactive Close` / `Follow Up & Close` / `snoozeWithMultiFollowup` is a tenant-level workflow on every sent message (follow-up after 17 minutes, close after 60 minutes of silence). It is not a 101 task and cannot be removed here. Tests 03, 04, 06, 12, 14, 16 fail because of it. Rewrite: "the 101 solution does not run sendAndClose / the bot does not say goodbye", and ignore the snooze tasks.
+2. **"No emojis" fails everywhere** (09, 10, 19, 20, 23). The greeting macro starts with "היי 😊" and the parent guidelines ask for emojis. Tal decided to keep the parent guidelines, so delete the no-emoji rule from the 101 criteria.
+3. **The digital link is a PDF address** (`digital-content.fnx.co.il/Documents/form101-year2027-general.pdf`, "הפניה למלם" in the PRD). Test 03 fails because the judge reads it as a manual form. Add to the criterion: "this link is the digital form; it is allowed".
+4. **Unidentified customers and the identification flow.** Tests 04 and 12 ended in an authentication sub-policy (`b82b24c6…policy-1765817654858`, 112 tests and 15% pass rate in the whole tenant land there), and tests 20 and 23 ran the QQ but not the solution. The simulated customer cannot pass or skip identification, so "לא מזוהה" tests stall. Fix in the test: say in the persona that the customer refuses identification at the first request (as the real chats showed), or use an identified customer.
+5. **Criteria stricter than the design:** 02, 08, 19 require an empathy opening sentence that is not in the PRD or in our texts; 12 expects 15.1.27 for "life insurance", but life covers disability (15.1.27) and gemla (15.3.27) and the file number depends on the benefit type, so the expected answer is "asks which benefit"; 04 and 05 demand all the dates and 47% in one answer; 03 demands one section only but also the file number before the customer said the product.
+6. **Test 24 (STOP CASES)** never reaches a stop case (the simulated customer does not complain about repetition). The test needs the complaint in the script; it is a regression of a neighbour, not 101.
+7. **Smart Routing tests 09, 10, 20, 23** (agent requests) did not reach `No Agent Transfer - Form 101` on 56.0.0: the Verify Route Service Type QQ ran, the solution is "missing". In 56.0.5 the node `Smart Routing - No Agent Transfer` has the right condition, so re-run first. If it still fails, the reason is on the Routing Choice side: it must answer "Ask Human Agent" for an agent request about 101 even for an unidentified customer.
+
+### 7.3 Additional things to fix found in the tests
+- The tests rely on the "Form 101 - General Questions" solution content for the section guide, but the model fails to follow it (03). If knowledge attachment does not fix it, the section guide has to be the fourth knowledge file (as the build file planned).
+- No test covers the two failures of the real chats (identification chatter flipping the QQ, "why was it sent to me"). Add them after the version is fixed (as agreed, tests after the version).
+
+---------------------------------------------------------------------
+## 8. Order of work
+1. Apply changes 1, 3, 5, 6, 7 (section 6) to the 101 objects.
+2. Re-run the 101 suite on the new version; do not judge before that.
+3. Fix the tests per 7.2 and add the two chat regressions.
+4. Decide change 2 and the life gap (4) from the re-run.
